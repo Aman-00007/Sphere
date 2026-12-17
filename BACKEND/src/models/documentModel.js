@@ -14,26 +14,29 @@ export const documentModel = {
             application_id,
             document_type,
             document_name,
-            filr_url,
-            fie_size,
+            file_url,
+            file_size,
             mime_type,
         } = data;
 
-        const result = await pool.quert(`
-            INSERT INTO documents ( application_id,
-            document_type,
-            document_name,
-            filr_url,
-            fie_size,
-            mime_type )  
+        const result = await pool.query(`
+            INSERT INTO documents (
+                application_id,
+                document_type,
+                document_name,
+                file_url,
+                file_size,
+                mime_type,
+                status
+            )
             VALUES ($1,$2,$3,$4,$5,$6,'pending')
             RETURNING *`,
             [
                 application_id,
                 document_type,
                 document_name,
-                filr_url,
-                fie_size,
+                file_url,
+                file_size,
                 mime_type,
             ]
         );

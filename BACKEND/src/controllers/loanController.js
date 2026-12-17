@@ -45,7 +45,7 @@ export const applyForLoan = async (req, res) => {
 
         // 1. Fetch user's data (Included pan_number, first_name, last_name)
         const userRes = await pool.query(
-            "SELECT first_name, last_name, pan_number, credit_score, monthly_income, is_verified FROM users WHERE id = $1",
+            "SELECT first_name, last_name, email, phone_number, pan_number, credit_score, monthly_income, is_verified FROM users WHERE id = $1",
             [req.user.id]
         );
 
@@ -109,9 +109,9 @@ export const applyForLoan = async (req, res) => {
 
         const applicationData = {
             pan_number: user.pan_number || "ABCDE1234F", // Safe fallback
-            phone_number: req.user.phone_number || "9876543210", // Safe fallback
+            phone_number: user.phone_number || req.user.phone_number || "9876543210",
             full_name: `${user.first_name || 'User'} ${user.last_name || ''}`.trim(),
-            email: req.user.email || "user@example.com",
+            email: user.email || req.user.email || "user@example.com",
             credit_score: user.credit_score,
             requested_amount: amount,
             tenure_months: tenure,
@@ -127,7 +127,7 @@ export const applyForLoan = async (req, res) => {
             user_id: req.user.id,
             application_id: applicationId,
             type: "sms",
-            recipient: req.user.email || 9876543210,
+            recipient: user.phone_number || user.email || 9876543210,
             title: "Loan Application Submitted", // Keeping your exact keys
             message: `Your ${loan_type} Application for ₹${amount.toLocaleString("en-IN")} with ${bank_name} has been received under ID: ${applicationId}. External Bank Status: ${gatewayResponse.status}.`,
         });
@@ -170,7 +170,7 @@ export const getApplicationById = async (req, res) => {
         if (!application) {
             return res.status(404).json({ message: "Application not found" });
         }
-        if (req.user.role !== "admin" && application.user.id !== req.user.id) {
+        if (req.user.role !== "admin" && application.user_id !== req.user.id) {
             return res.status(403).json({ message: "Unauthorized access." });
         }
 
@@ -289,7 +289,7 @@ export const payEmi = async (req, res) => {
             user_id: req.user.id,
             application_id: applicationId,
             type: "sms",
-            recipient: req.user.email,
+            recipient: req.user.email || app.email || app.phone_number || "9876543210",
             title: "EMI Payment Received",
             message: `₹${emi.toLocaleString("en-IN")} EMI received for ${applicationId}. Remaining balance: ₹${updatedPrincipalRemaining.toLocaleString("en-IN")}. Credit Score increased by +5 points!`,
         });

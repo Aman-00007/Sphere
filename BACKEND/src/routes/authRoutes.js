@@ -7,6 +7,7 @@ import {
   getMe,
   updateProfile,
   updateKyc,
+  getMyNotifications,
 } from "../controllers/authController.js";
 import { verifyToken } from "../middleware/authMiddleware.js";
 
@@ -22,5 +23,6 @@ router.post("/login", loginUser);
 router.get("/me", verifyToken, getMe);
 router.put("/profile", verifyToken, updateProfile);
 router.patch("/kyc", verifyToken, updateKyc);
+router.get("/notifications", verifyToken, getMyNotifications);
 
 export default router;
