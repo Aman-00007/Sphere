@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, X, ShieldCheck, MessageSquarePlus, FileCheck2, BarChart3 } from "lucide-react";
 import api from "../api/axios";
+import AdminBankManager from "../components/AdminBankManager";
 
 export default function AdminPortal() {
   const [metrics, setMetrics] = useState(null);
@@ -330,6 +331,8 @@ export default function AdminPortal() {
           )}
         </div>
       </div>
+
+      <AdminBankManager onNotify={showToast} />
     </div>
   );
 }
