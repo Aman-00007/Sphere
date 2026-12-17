@@ -126,9 +126,9 @@ export const bankProductModel = {
 
         } = data;
 
-        const resut = await pool.query(`
+        const result = await pool.query(`
             UPDATE bank_products SET 
-                bank_product = COALESCE($1 , bank_name),
+                bank_name = COALESCE($1 , bank_name),
                 bank_code = COALESCE($2, bank_code),
                 loan_type = COALESCE($3, loan_type),
                 interest_rate_min = COALESCE($4, interest_rate_min),

@@ -4,6 +4,7 @@ import bycrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../db.js";
 import dotenv from "dotenv";
+import { notificationModel } from "../models/notificationModel.js";
 
 
 dotenv.config();
@@ -304,7 +305,7 @@ export const getMe = async (req, res) => {
     const userResult = await pool.query(
       `SELECT id, first_name, last_name, email, phone_number,
        role, account_type,credit_score,monthly_income,employment_type,pan_number,
-       is_verified,kyc_status,created_at,
+       is_verified,kyc_status,created_at
        FROM users WHERE id = $1`,
       [req.user.id],
     );
@@ -328,7 +329,7 @@ export const getMe = async (req, res) => {
 export const updateProfile = async (req, res) => {
 
   const {
-    first_name, lastnam, phone_number, monthly_income, emplymenttype_type,
+    first_name, last_name, phone_number, monthly_income, employment_type,
     pan_number, account_type } = req.body;
 
   try {
@@ -340,7 +341,7 @@ export const updateProfile = async (req, res) => {
               monthly_income = COALESCE($4, monthly_income),
               employment_type = COALESCE($5, employment_type),
               pan_number = COALESCE($6, pan_number),
-              account_type = COALESCE($7, account_type),
+              account_type = COALESCE($7, account_type)
           WHERE id = $8
           RETURNING id, first_name, last_name, email, phone_number,
        role, account_type,credit_score,monthly_income,employment_type,pan_number,
@@ -387,6 +388,18 @@ export const updateKyc = async (req, res) => {
     res.status(500).json({
       message: "KYC update failed " + error.message,
     });
+  }
+};
+
+/**
+ * Get notifications for the logged-in user
+ */
+export const getMyNotifications = async (req, res) => {
+  try {
+    const notifications = await notificationModel.findUserById(req.user.id);
+    res.json({ count: notifications.length, notifications });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to fetch notifications: " + err.message });
   }
 };
 

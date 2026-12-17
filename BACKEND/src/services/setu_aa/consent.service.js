@@ -29,6 +29,9 @@ export const createConsentRequest = async (userPhone) => {
 
         // 3. The Real AA payload (Strict RBI Formatting)
 
+        const sixMonthsAgo = new Date();
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
         const payload = {
             Detail: {
                 consentStart: new Date().toISOString(),

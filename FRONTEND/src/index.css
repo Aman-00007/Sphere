@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+    body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.glass-card {
+    background: #ffffff;
+    border: 1px solid #c7c4d8;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark .glass-card {
+    background: linear-gradient(145deg, rgba(17, 24, 39, 0.88), rgba(11, 16, 28, 0.94));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.dark .glow-emerald {
+    box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.35);
+}
+
+.dark .glow-indigo {
+    box-shadow: 0 0 24px -4px rgba(99, 102, 241, 0.35);
+}
+
+input[type="range"].sphere-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+}
+
+input[type="range"].sphere-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #6366f1 0%, #10b981 100%);
+}
+
+input[type="range"].sphere-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2px solid #6366f1;
+    margin-top: -6px;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+    cursor: pointer;
+}
+
+
+.dark .glass-card {
+    background: linear-gradient(145deg, rgba(17, 24, 39, 0.88), rgba(11, 16, 28, 0.94));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.dark .glow-emerald {
+    box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.35);
+}
+
+.dark .glow-indigo {
+    box-shadow: 0 0 24px -4px rgba(99, 102, 241, 0.35);
+}
+
+input[type="range"].sphere-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+}
+
+input[type="range"].sphere-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #6366f1 0%, #10b981 100%);
+}
+
+input[type="range"].sphere-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2px solid #6366f1;
+    margin-top: -6px;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+    cursor: pointer;
+}

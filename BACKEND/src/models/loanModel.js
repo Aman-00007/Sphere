@@ -35,7 +35,41 @@ export const loanModel = {
 
     // 2. Find all applications for a user 
     async findByUserId(userId) {
-        const result = await pool.query(`SELECT * FROM financial_profiles WHERE user_id = $1`, [userId]);
+        const result = await pool.query(`SELECT * FROM financial_profiles WHERE user_id = $1 ORDER BY created_at DESC`, [userId]);
+        return result.rows;
+    },
+
+    // 2b. Find all approved loans for a user (used by /api/loans/ongoing)
+    async findApprovedByUserId(userId) {
+        const result = await pool.query(
+            `SELECT * FROM financial_profiles WHERE user_id = $1 AND status = 'approved' ORDER BY created_at DESC`,
+            [userId]
+        );
+        return result.rows;
+    },
+
+    // 2c. Admin: Find all applications across all users with optional filters
+    async findAll(filters = {}) {
+        const { status, bank_name } = filters;
+        let query = `
+            SELECT fp.*, u.first_name, u.last_name, u.email, u.phone_number, u.credit_score
+            FROM financial_profiles fp
+            LEFT JOIN users u ON fp.user_id = u.id
+            WHERE 1=1
+        `;
+        const params = [];
+
+        if (status && status !== "ALL") {
+            params.push(status);
+            query += ` AND fp.status = $${params.length}`;
+        }
+        if (bank_name) {
+            params.push(`%${bank_name}%`);
+            query += ` AND fp.bank_name ILIKE $${params.length}`;
+        }
+
+        query += ` ORDER BY fp.created_at DESC`;
+        const result = await pool.query(query, params);
         return result.rows;
     },
 

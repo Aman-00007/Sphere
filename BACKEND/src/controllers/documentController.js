@@ -24,8 +24,8 @@ const storage = multer.diskStorage({
     filename: (req, file, cb) => {
         const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
         const ext = path.extname(file.originalname);
-        const baseName = path.baseName(file.originalname, ext).replace(/[^a-zA-Z0-9]/g, "-");
-        cb(null, `${baseName}- ${uniqueSuffix}${ext}`);
+        const baseName = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9]/g, "-");
+        cb(null, `${baseName}-${uniqueSuffix}${ext}`);
 
     },
 });
@@ -63,7 +63,7 @@ export const uploadDocuments = async (req, res) => {
     const { document_type = "General KYC Document" } = req.body;
 
     try {
-        if (!req.file || req.files.length === 0) {
+        if (!req.files || req.files.length === 0) {
             return res.status(400).json({ message: "No files uploaded" });
         }
 
@@ -73,7 +73,7 @@ export const uploadDocuments = async (req, res) => {
                 application_id: applicationId,
                 document_type: document_type,
                 document_name: file.originalname,
-                file_path: `uploads/ ${file.filename}`,
+                file_url: `uploads/${file.filename}`,
                 file_size: file.size,
                 mime_type: file.mimetype,
             });
@@ -148,11 +148,20 @@ export const verifyDocumentStatus = async (req, res) => {
     const { status } = req.body; // 'verified' , 'rejected' , 'reupload_required'
 
     try {
-        const updated = await documentModel.updateStatus(id, status);
-        if (!updated) return res.status(404).json({ message: "Document not Found." });
+        const existingDoc = await documentModel.findById(id);
+        if (!existingDoc) return res.status(404).json({ message: "Document not Found." });
 
-        const doc = await documentModel.findById(id);
-        const application = await aplicationModel.findById(doc.application_id);
+        if (existingDoc.status === status) {
+            return res.json({
+                already_updated: true,
+                message: `Document is already ${status}.`,
+                document: existingDoc,
+            });
+        }
+
+        const updated = await documentModel.updateStatus(id, status);
+        const doc = existingDoc;
+        const application = await loanModel.findByApplicationId(doc.application_id);
 
         if (!application) {
             return res.status(404).json({ message: "Application not found." });
@@ -167,7 +176,7 @@ export const verifyDocumentStatus = async (req, res) => {
 
             if (allVerified) {
                 // Automatically move application to 'under_review' (underwriting)
-                await loanModel.update(doc.application_id, { status: "under_review" });
+                await loanModel.updateStatus(doc.application_id, "under_review");
 
                 // Send alert to the applicant
                 await notificationModel.create({

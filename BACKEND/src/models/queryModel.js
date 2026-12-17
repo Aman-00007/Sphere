@@ -8,7 +8,7 @@ import pool from "../db.js";
 export const queryModel = {
     // 1. Admin create query for missing infromation or documents
 
-    async createQuery(data) {
+    async create(data) {
         const {
             application_id,
             user_id,
@@ -81,10 +81,9 @@ export const queryModel = {
             SET
             is_resolved = true,
             user_response = $1,
-            resolved_at = CURRENT_TIMESTAMP,
+            resolved_at = CURRENT_TIMESTAMP
             WHERE id = $2
-            RETURNING *`
-
+            RETURNING *`,
             [userResponse, queryId]
         );
 
@@ -94,10 +93,11 @@ export const queryModel = {
     //6. Count how many unresolved queries remain for an application
 
     async countUnresolved(applicationId) {
-        const result = await pool.query(`
-        Select COUNT(*) FROM admin_queries 
-        WHERE application_id = $1 AND is_resolved = false`
-        [applicationId]);
+        const result = await pool.query(
+            `SELECT COUNT(*) FROM admin_queries 
+             WHERE application_id = $1 AND is_resolved = false`,
+            [applicationId]
+        );
         return parseInt(result.rows[0].count || 0);
     },
 

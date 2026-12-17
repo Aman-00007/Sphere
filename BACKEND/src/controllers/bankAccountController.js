@@ -50,7 +50,7 @@ export const linkBankAccount = async (req, res) => {
             user_id: req.user.id,
             bank_name,
             bank_code,
-            account_number: maskedNumber,
+            account_number: maskNumber,
             ifsc,
             account_type,
             balance,
@@ -58,7 +58,7 @@ export const linkBankAccount = async (req, res) => {
 
         });
 
-        res.staus(201).json({ message: `${bank_name} account linked succesfully!`, account });
+        res.status(201).json({ message: `${bank_name} account linked succesfully!`, account });
     } catch (err) {
         console.error("Error linking bank account:" + err.message);
         res.status(500).json({ message: "Failed to link bank account" + err.message });
