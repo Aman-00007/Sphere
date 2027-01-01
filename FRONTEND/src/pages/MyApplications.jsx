@@ -8,8 +8,10 @@ import {
   Upload,
   MessageSquareWarning,
   FileText,
+  CalendarRange,
 } from "lucide-react";
 import api from "../api/axios";
+import AmortizationModal from "../components/AmortizationModal";
 
 export default function MyApplications() {
   const navigate = useNavigate();
@@ -22,6 +24,7 @@ export default function MyApplications() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState("");
+  const [scheduleLoan, setScheduleLoan] = useState(null);
 
   const loadData = async () => {
     try {
@@ -313,20 +316,27 @@ export default function MyApplications() {
                         </div>
                       </td>
                       <td className="py-3.5 px-4">{statusBadge(app.status)}</td>
-                      <td className="py-3.5 px-4 text-right">
-                        {app.status === "approved" ? (
+                        <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                           <button
-                            onClick={() => handlePayEmi(app.application_id)}
-                            className="px-3 py-1.5 rounded bg-[#059669] hover:bg-[#006c4a] dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold cursor-pointer"
+                            onClick={() => setScheduleLoan(app)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#c7c4d8] dark:border-white/15 hover:border-[#4f46e5] text-xs font-medium cursor-pointer"
                           >
-                            Pay EMI
+                            <CalendarRange className="w-3.5 h-3.5" />
+                            <span>Schedule</span>
                           </button>
-                        ) : (
-                          <span className="text-xs text-[#464555] dark:text-slate-400">
-                            Under Review
-                          </span>
-                        )}
-                      </td>
+                          {app.status === "approved" ? (
+                            <button
+                              onClick={() => handlePayEmi(app.application_id)}
+                              className="px-3 py-1.5 rounded bg-[#059669] hover:bg-[#006c4a] dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-semibold cursor-pointer"
+                            >
+                              Pay EMI
+                            </button>
+                          ) : (
+                            <span className="text-xs text-[#464555] dark:text-slate-400">
+                              Under Review
+                            </span>
+                          )}
+                        </td>
                     </tr>
                   );
                 })}
@@ -339,6 +349,8 @@ export default function MyApplications() {
           )}
         </div>
       </div>
+
+      <AmortizationModal loan={scheduleLoan} onClose={() => setScheduleLoan(null)} />
     </div>
   );
 }
